@@ -1,0 +1,111 @@
+{
+  "Flow Music": {
+    "name": "B80 · Saltwater Sprint",
+    "url": "https://www.flowmusic.app/song/b2ea643e-4aea-4fb1-b6b7-062c60cf004b",
+    "prompt": "Pure instrumental, original 48-second sunlit coastal funk cue, 120 BPM, 4/4, bright D major. Open instantly on a catchy syncopated clean electric guitar hook and a buoyant melodic bassline. Crisp live drums, airy shakers, playful muted guitar, tropical plucked strings, warm electric piano and short joyous brass answers. Wind-in-your-hair summer road trip, racing from a colorful wooden boardwalk onto turquoise island surf. A tightly arranged 12-bar theme: two bars sprinting, three bars with a breezy groove, four bars of playful brass call and response, then a wide soaring three-bar chorus with a clean band hit. Repeat the theme bigger for the second 24 seconds, finish on a crisp final chord and short natural tail. Sparkling organic stereo production with space for vehicle effects. Absolutely no vocals, no singing, no chanting, no speech, no human sounds, no sound effects, no long intro, no EDM riser.",
+    "mode": "Instrumental",
+    "source": "WAV, PCM stereo 48 kHz, 64.32 s",
+    "excerptSeconds": [
+      37.15,
+      61.15
+    ]
+  },
+  "Freesound": [
+    {
+      "use": "沙滩海浪",
+      "author": "keithpeter",
+      "title": "sea-waves.wav",
+      "url": "https://freesound.org/people/keithpeter/sounds/124405/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "岸边海风",
+      "author": "Tom_Kaszuba",
+      "title": "Wind at Ocean shore.",
+      "url": "https://freesound.org/people/Tom_Kaszuba/sounds/659004/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "摩托车加速、换挡与巡航",
+      "author": "brucehep",
+      "title": "Motorcycle Accelerate and Cruise 28-sec",
+      "url": "https://freesound.org/people/brucehep/sounds/724078/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "滑板滚过木桥",
+      "author": "Bruno_Garcez",
+      "title": "Skateboard rolling down wooden bridge.wav",
+      "url": "https://freesound.org/people/Bruno_Garcez/sounds/243762/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "轮胎滚过砂石路",
+      "author": "Garuda1982",
+      "title": "bicycle tires on dirt road or gravel",
+      "url": "https://freesound.org/people/Garuda1982/sounds/524115/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "脚踩沙滩与三轮入沙",
+      "author": "Primitv094",
+      "title": "Steps on sand",
+      "url": "https://freesound.org/people/Primitv094/sounds/784913/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "湿沙刮擦",
+      "author": "RUncELL",
+      "title": "Dig wet sand-03.wav",
+      "url": "https://freesound.org/people/RUncELL/sounds/349458/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "拨动湿沙",
+      "author": "f3bbbo",
+      "title": "Digging in wet course sand (2)",
+      "url": "https://freesound.org/people/f3bbbo/sounds/651293/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "泥路刹滑",
+      "author": "craigsmith",
+      "title": "S36-17 Car skid on dirt; no engine.wav",
+      "url": "https://freesound.org/people/craigsmith/sounds/675277/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "水花飞溅",
+      "author": "qubodup",
+      "title": "Water Splash 2",
+      "url": "https://freesound.org/people/qubodup/sounds/210427/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "塑料充气球撞击",
+      "author": "blindmanonacid",
+      "title": "fotballPlast.wav",
+      "url": "https://freesound.org/people/blindmanonacid/sounds/117111/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    },
+    {
+      "use": "气球拍击补充瞬态",
+      "author": "sorce",
+      "title": "Ballon Slaps.wav",
+      "url": "https://freesound.org/people/sorce/sounds/322124/",
+      "license": "CC0 1.0",
+      "source": "Public HQ preview"
+    }
+  ]
+}

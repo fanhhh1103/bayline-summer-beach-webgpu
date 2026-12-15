@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b87c4">
+<title>盛夏晴空海滩驰骋 · 海湾滑板公园延长线</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.webgpu.min.js","three/webgpu":"./vendor/three.webgpu.min.js","three/tsl":"./vendor/three.tsl.min.js"}}</script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:fixed"><defs>
+<symbol id="summer" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#1298df" stroke="none"/><circle cx="14" cy="10" r="5" fill="#ffdc67" stroke="none"/><path d="M4 18q3-3 6 0t6 0t6 0M7 22q3-2 6 0t7 0"/></symbol>
+<symbol id="view" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></symbol>
+<symbol id="audio" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="on" d="M15.5 8a6.3 6.3 0 0 1 0 8M18.5 4.5a10.2 10.2 0 0 1 0 15"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 0 6 6m0-6-6 6"/></symbol>
+<symbol id="hide" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3.4"/><path d="M3 3 21 21"/></symbol>
+<symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="9" cy="8" r="2.2"/><path d="M11 8q7 0 10 5M9 10Q6 16 9 21M8 6 7 4M7 9q-3 1-4 4m7-7 5-3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z" fill="currentColor"/></symbol>
+<symbol id="wheel" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" stroke-width="3"/><circle cx="18" cy="18" r="4"/><path d="M4 14q14-6 28 0M4 17q10-.5 12 15m16-15q-10-.5-12 15"/></symbol>
+<symbol id="forward" viewBox="0 0 24 24"><path d="m4 16 8-8 8 8"/></symbol>
+<symbol id="brake" viewBox="0 0 24 24"><path d="M3 21c13-4-2-5 8-10M11 21c13-4-2-5 8-10M9 9l-1-3 1-4 11 3 1 4-2 2Z"/></symbol>
+</defs></svg>
+<div id="loading" role="status"><svg><use href="#summer"/></svg><b>盛夏晴空海滩驰骋</b><p id="error">正在连接滑板公园与盛夏海滩…</p></div>
+<main id="hud" hidden>
+ <div id="brand" class="glass"><svg class="mark"><use href="#summer"/></svg><strong>盛夏海湾</strong><i>B22</i><span class="rule"></span><svg><use href="#ball"/></svg><strong id="hits" aria-live="polite" aria-label="撞击次数">0</strong></div>
+ <div id="tools" class="glass">
+   <button id="cam" title="切换机位 C"><svg><use href="#view"/></svg><span id="angle">运镜</span></button>
+   <button id="sound" title="开启声音" aria-label="开启声音" aria-pressed="false"><svg><use href="#muted"/></svg></button>
+   <button id="clear" title="清沙重置 R" aria-label="清沙重置"><svg><use href="#undo"/></svg></button>
+   <button id="clean" title="隐藏界面 H，点画面恢复" aria-label="隐藏界面"><svg><use href="#hide"/></svg></button>
+ </div>
+ <div id="toast" role="status"></div>
+ <div id="mode">
+  <div class="glass">
+   <button id="auto" aria-pressed="true"><svg><use href="#play"/></svg>自动海滩驰骋</button>
+   <button id="free" aria-pressed="false"><svg><use href="#wheel"/></svg>自由驰骋</button>
+  </div>
+  <div id="tips">WASD / 方向键　Shift 冲刺　空格漂移　C 机位　R 清沙　H 隐藏</div>
+ </div>
+ <div id="pad">
+  <button id="steer" aria-label="左右拖动方向盘" title="按住左右拖动转向"><svg><use href="#wheel"/></svg></button>
+  <div id="pedals">
+   <button id="boost" data-drive="boost" aria-label="加速冲刺" title="按住冲刺 Shift">冲刺</button>
+   <button id="drift" data-drive="brake" aria-label="手刹漂移" title="漂移"><svg><use href="#brake"/></svg><span>漂移</span></button>
+   <button class="round" data-drive="back" aria-label="倒车" title="倒车"><svg><use href="#forward"/></svg></button>
+   <button id="go" class="round" data-drive="go" aria-label="油门" title="油门"><svg><use href="#forward"/></svg></button>
+  </div>
+ </div>
+</main>
+<script type="module">
+const showError=msg=>{
+ document.querySelector('#error').textContent=msg
+ document.querySelector('#loading').hidden=false
+ document.querySelector('#hud').hidden=true
+ window.failed=true
+}
+if(!navigator.gpu)showError('这个海滩需要 WebGPU。请使用支持 WebGPU 的新版 Chrome，启用硬件加速，并通过 HTTPS 或 localhost 打开。')
+else if(location.protocol==='file:')showError('请先在网页目录运行 python3 serve.py，然后在浏览器里打开 http://127.0.0.1:8880/。')
+else {
+ import('./main.js').then(m=>m.start(showError)).catch(e=>{showError('沙湾加载失败。'+e.message);console.error(e)})
+}
+</script>
+</body></html>
