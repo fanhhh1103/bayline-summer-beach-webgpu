@@ -7,9 +7,131 @@
 <title>盛夏晴空海滩驰骋 · 海湾滑板公园延长线</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.webgpu.min.js","three/webgpu":"./vendor/three.webgpu.min.js","three/tsl":"./vendor/three.tsl.min.js"}}</script>
+<script type="importmap">{"imports":{"./assets.js":"./assets.js?boot=1","three":"./vendor/three.webgpu.min.js","three/webgpu":"./vendor/three.webgpu.min.js","three/tsl":"./vendor/three.tsl.min.js"}}</script>
 </head>
 <body>
+<style>
+#trial{--sky:#037ebe;--mist:#8ae7d4;--ink:#102e56;--accent:#006490;position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;overflow:auto;box-sizing:border-box;padding:18px;background:radial-gradient(ellipse at 80% 8%,#ffffff38,transparent 50%),linear-gradient(157deg,var(--sky),var(--mist));text-align:left;letter-spacing:normal;color:var(--ink);font:500 14px/1.55 system-ui,"PingFang SC",sans-serif;isolation:isolate;pointer-events:auto;cursor:default;touch-action:manipulation}
+#trial::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#ffffff50 1px,transparent 1.5px) 50%/24px 24px;mask-image:linear-gradient(130deg,#000,transparent 55%,#000)}
+#trial [hidden],#trial[hidden]{display:none!important}
+#trial .pane{width:min(100%,440px);min-width:0;box-sizing:border-box;padding:clamp(22px,6vw,34px);border-radius:26px;background:#fbfdff;box-shadow:0 18px 55px #0d336b35,0 3px 8px #0d336b12;border:1px solid white}
+#trial .top{display:flex;align-items:center;gap:11px;color:var(--accent);font:800 12px/1.2 system-ui;letter-spacing:.12em}
+#trial svg{stroke:none;width:44px;height:48px;display:block;animation:trial-float 2s ease-in-out infinite}
+#trial strong{margin-left:auto;color:var(--ink);font:800 clamp(27px,8vw,38px)/1.2 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+#trial .name{margin:20px 0 14px;font:800 clamp(18px,5.2vw,24px)/1.35 system-ui,"PingFang SC",sans-serif;text-wrap:balance}
+#trial .track{height:9px;background:#dfebf6;border-radius:20px;overflow:hidden}
+#trial .bar{position:relative;overflow:hidden;width:0;height:100%;border-radius:inherit;background:linear-gradient(110deg,var(--accent),#1fc5cc);transition:width .12s linear}
+#trial .bar::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 33%,#ffffff99,transparent 66%);animation:trial-shine 1.7s linear infinite}
+#trial .info{margin-top:14px;overflow-wrap:anywhere;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+#trial .tip{margin-top:7px;color:#47617e;font-size:13px;overflow-wrap:anywhere}
+#trial button{position:static;display:block;transform:none;height:auto;width:auto;margin:17px 0 0;border:none;border-radius:12px;background:var(--accent);color:#fff;padding:12px 22px;font:700 15px system-ui;cursor:pointer;pointer-events:auto}
+#trial.failed svg,#trial.failed .bar::after{animation:none}
+#trial.failed .top,#trial.failed .info{color:#a33c27}
+@keyframes trial-float{50%{transform:translateY(-5px)}}
+@keyframes trial-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){#trial svg,#trial .bar::after{animation:none}#trial .bar{transition:none}}
+</style>
+<div id="trial" role="status" aria-live="polite">
+ <div class="pane">
+  <div class="top"><svg viewBox="0 0 44 48" aria-hidden="true"><path fill="#ffbf44" d="M22 1 43 12 22 23 1 12Z"/><path fill="currentColor" d="M1 15 20.5 25.5V47L1 36Z"/><path fill="#32c6cf" d="M23.5 25.5 43 15V36L23.5 47Z"/><path fill="#fff" d="M12 6.3 32.5 17 29 19 8.5 8.3Z"/></svg><span>准备试玩</span><strong>0%</strong></div>
+  <div class="name">盛夏晴空海滩驰骋</div>
+  <div class="track" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar"></div></div>
+  <div class="info">正在检查浏览器支持…</div>
+  <div class="tip" hidden></div>
+  <button type="button" hidden>重新加载</button>
+ </div>
+</div>
+<script>
+window.Trial = (() => {
+ const root=document.getElementById('trial'), el=s=>root.querySelector(s);
+ const tip=el('.tip'), info=el('.info'), retry=el('button');
+ const controller=new AbortController(), {signal}=controller;
+ let ended=false, percent=0, idle, slow=false, stage=info.textContent;
+ const timer=setTimeout(()=>{slow=true; hint()},8000);
+ function hint(){
+  if(!slow)return;
+  tip.hidden=false;
+  tip.textContent=/下载|加载/.test(stage)?'首次下载可能较慢，请保持页面打开。':'这一步在你的设备上花了点时间，请稍候。';
+ }
+ function stop(){
+  ended=true;clearTimeout(timer);clearTimeout(idle);controller.abort();
+ }
+ function fail(reason){
+  if(ended)return;
+  stop();
+  const message=String(reason?.message||(reason?.target?.src?'资源下载失败，请检查网络。'+reason.target.src:reason)||'未知错误').slice(0,200);
+  root.classList.add('failed');
+  el('.top span').textContent='加载中断';
+  info.textContent=stage;
+  tip.textContent=/Failed to fetch|NetworkError|Load failed|importing a module|module script/i.test(message)
+   ? '下载失败，请检查网络后重试。'+message : message;
+  tip.hidden=retry.hidden=false;
+  retry.onclick=()=>location.reload();
+ }
+ function touch(){
+  if(ended)return;
+  clearTimeout(idle);
+  idle=setTimeout(()=>fail('连续 25 秒没有进展，请检查网络或重新加载。'),25000);
+ }
+ function step(value,label,detail=''){
+  if(ended)return;
+  touch();
+  percent=Math.max(percent,Math.min(99,Math.floor(value)));
+  stage=label; info.textContent=label+(detail?' · '+detail:'');
+  el('strong').textContent=percent+'%';
+  el('.track').setAttribute('aria-valuenow',percent);
+  el('.bar').style.width=percent+'%';
+  hint();
+ }
+ const paint=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+ async function ready(){
+  if(ended)return;
+  stop();
+  el('.top span').textContent='准备就绪';
+  el('strong').textContent='100%';
+  el('.track').setAttribute('aria-valuenow',100);
+  Object.assign(el('.bar').style,{transition:'none',width:'100%'});
+  info.textContent='准备就绪，进入试玩！';tip.hidden=true;
+  await paint();root.hidden=true;
+ }
+ async function check(api){
+  if(api==='webgpu'){
+   if(!navigator.gpu||!await navigator.gpu.requestAdapter())throw Error('无法启用 WebGPU，请用支持 WebGPU 的浏览器并打开硬件加速。');
+  }else if(api==='webgl2'){
+   const gl=document.createElement('canvas').getContext('webgl2');
+   if(!gl)throw Error('当前浏览器无法启用 WebGL 2，请打开硬件加速或换用新版浏览器。');
+   gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+ }
+ async function bytes(url,onChunk){
+  let response;
+  try{response=await fetch(url,{signal})}
+  catch(error){throw Error('无法下载 '+url+'，请检查网络。'+error.message)}
+  if(!response.ok)throw Error('下载失败（HTTP '+response.status+'） '+url);
+  if(!response.body){const b=await response.arrayBuffer();touch();onChunk(b.byteLength);return b}
+  const reader=response.body.getReader(),parts=[];
+  for(;;){
+   const {done,value}=await reader.read();
+   if(done)break;
+   parts.push(value);touch();onChunk(value.byteLength);
+  }
+  return new Blob(parts).arrayBuffer();
+ }
+ window.addEventListener('error',e=>{
+  if(e.target===window)fail('脚本出错，'+(e.error?.message||e.message));
+  else if(e.target.tagName==='SCRIPT')fail('脚本下载失败，请检查网络。'+e.target.src);
+ },{capture:true,signal});
+ window.addEventListener('unhandledrejection',e=>fail(e.reason),{signal});
+ window.addEventListener('offline',()=>fail('网络已断开，请联网后重试。'),{signal});
+ touch();
+ return {step,touch,paint,check,bytes,ready,fail,signal,get ended(){return ended}};
+})();
+</script>
+<script>
+Trial.step(1,"正在检查 WebGPU 支持…");
+
+</script>
+
 <svg width="0" height="0" aria-hidden="true" style="position:fixed"><defs>
 <symbol id="summer" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#1298df" stroke="none"/><circle cx="14" cy="10" r="5" fill="#ffdc67" stroke="none"/><path d="M4 18q3-3 6 0t6 0t6 0M7 22q3-2 6 0t7 0"/></symbol>
 <symbol id="view" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
@@ -51,16 +173,25 @@
  </div>
 </main>
 <script type="module">
-const showError=msg=>{
- document.querySelector('#error').textContent=msg
+const showError=reason=>{
+ window.failed=true
+ if(!Trial.ended)return Trial.fail(reason)
+ if(!document.getElementById('trial').hidden)return
+ document.querySelector('#error').textContent=String(reason?.message||reason)
  document.querySelector('#loading').hidden=false
  document.querySelector('#hud').hidden=true
- window.failed=true
 }
-if(!navigator.gpu)showError('这个海滩需要 WebGPU。请使用支持 WebGPU 的新版 Chrome，启用硬件加速，并通过 HTTPS 或 localhost 打开。')
-else if(location.protocol==='file:')showError('请先在网页目录运行 python3 serve.py，然后在浏览器里打开 http://127.0.0.1:8880/。')
-else {
- import('./main.js').then(m=>m.start(showError)).catch(e=>{showError('沙湾加载失败。'+e.message);console.error(e)})
-}
+try{
+ if(location.protocol==='file:')throw Error('请通过 HTTPS 或本地网页服务打开海滩。')
+ if(!navigator.gpu)throw Error('这个海滩需要 WebGPU，请使用新版 Chrome 并开启硬件加速。')
+ Trial.step(3,'正在加载海湾的 3D 引擎…')
+ const modules=new PerformanceObserver(list=>{
+   if(list.getEntries().some(e=>e.initiatorType==='script'))Trial.touch()
+ })
+ modules.observe({type:'resource'})
+ const app=await import('./main.js?boot=1').finally(()=>modules.disconnect())
+ await app.start(showError)
+ if(!window.failed)await Trial.ready()
+}catch(error){showError(error)}
 </script>
 </body></html>
